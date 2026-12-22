@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle, Loader2, Heart, Sparkles } from 'lucide-react';
+import { GOOGLE_SCRIPT_URL, isScriptConfigured } from '../config';
+import { getGuestFromUrl } from '../guest';
 
 export const RSVPForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -15,13 +17,15 @@ export const RSVPForm: React.FC = () => {
     setStatus('loading');
 
     try {
-      const scriptUrl = 'https://script.google.com/macros/s/AKfycbyay20jbF63BRUj8JGGbUbYkYS3Us-DpLZc2Hs34si_qKJgxs_81xpNBniXsBNFsYOt7g/exec';
+      if (!isScriptConfigured()) throw new Error('Google Apps Script URL is not configured in src/config.ts');
+      const scriptUrl = GOOGLE_SCRIPT_URL;
       const payload = new FormData();
       payload.append('sheet', 'RSVP');
       payload.append('name', formData.fullName);
       payload.append('guests', formData.guests);
       payload.append('dietary', formData.dietaryNotes);
       payload.append('attendance', 'Yes');
+      payload.append('invitedAs', getGuestFromUrl() || '');
 
       await fetch(scriptUrl, {
         method: 'POST',
@@ -148,6 +152,12 @@ export const RSVPForm: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, dietaryNotes: e.target.value })}
                   />
                 </div>
+
+                {status === 'error' && (
+                  <p className="text-center text-sm text-red-600 font-serif italic">
+                    Sorry, something went wrong. Please try again.
+                  </p>
+                )}
 
                 <div className="pt-4">
                   <button

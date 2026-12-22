@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
+import { WEDDING } from "../config";
+import { getGuestFromUrl } from "../guest";
 
 export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () => void, onMusicStart?: () => void }) {
   const [opened, setOpened] = useState(false);
   
-  const params = new URLSearchParams(window.location.search);
-  const prefix = params.get('prefix');
-  const guestName = params.get('name');
+  const guestName = getGuestFromUrl();
 
   useEffect(() => {
     if (opened) {
@@ -412,7 +412,7 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
               </svg>
 
               <div className="text-eyebrow">
-                {guestName ? `Dear ${prefix} ${guestName},` : 'Promise of Love'}
+                {guestName ? `Dear ${guestName},` : 'Promise of Love'}
               </div>
 
               <div className="divider">
@@ -422,9 +422,9 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
               </div>
 
               <h1 className="text-names">
-                Isuri
+                {WEDDING.bride.name}
                 <span className="text-ampersand">&</span>
-                &nbsp;Duvindu
+                &nbsp;{WEDDING.groom.name}
               </h1>
 
               <div className="divider">
@@ -435,9 +435,9 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
 
               <div className="text-details">
                 Request the honour of your presence<br />
-                <span className="text-date">Tuesday 05 January 2027 At 09:00 AM</span>
-                <span className="text-church">Hilton Colombo</span><br />
-                Colombo
+                <span className="text-date">{WEDDING.dateFull} · {WEDDING.startTime} – {WEDDING.endTime}</span>
+                <span className="text-church">{WEDDING.venue.name}</span><br />
+                {WEDDING.venue.hall}, {WEDDING.venue.city}
               </div>
             </div>
           </div>

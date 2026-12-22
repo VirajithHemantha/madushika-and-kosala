@@ -1,26 +1,10 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Send, Loader2, Sparkles } from 'lucide-react';
-
-interface Wish {
-  id: string;
-  name: string;
-  message: string;
-  createdAt: Date;
-}
-
-const getRelativeTime = (date: Date) => {
-  const diff = Date.now() - date.getTime();
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
-};
+import { motion } from 'motion/react';
+import { Send, Loader2, Sparkles, CheckCircle } from 'lucide-react';
+import { GOOGLE_SCRIPT_URL, isScriptConfigured } from '../config';
 
 export const WishesSection: React.FC = () => {
-  const [wishes, setWishes] = useState<Wish[]>([]);
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [formData, setFormData] = useState({ name: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -30,8 +14,9 @@ export const WishesSection: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // Send data to Google Sheets
-      const scriptUrl = 'https://script.google.com/macros/s/AKfycbyay20jbF63BRUj8JGGbUbYkYS3Us-DpLZc2Hs34si_qKJgxs_81xpNBniXsBNFsYOt7g/exec';
+      // Send data to Google Sheets (wishes are stored only, never shown on the page)
+      if (!isScriptConfigured()) throw new Error('Google Apps Script URL is not configured in src/config.ts');
+      const scriptUrl = GOOGLE_SCRIPT_URL;
       const payload = new FormData();
       payload.append('sheet', 'Wishes');
       payload.append('name', formData.name);
@@ -43,18 +28,11 @@ export const WishesSection: React.FC = () => {
         body: payload,
       });
 
-      const newWish: Wish = {
-        id: Date.now().toString(),
-        name: formData.name,
-        message: formData.message,
-        createdAt: new Date(),
-      };
-      
-      // Prepend the new wish to the list
-      setWishes(prev => [newWish, ...prev]);
       setFormData({ name: '', message: '' });
+      setStatus('success');
     } catch (error) {
       console.error('Error submitting wish: ', error);
+      setStatus('error');
     } finally {
       setIsSubmitting(false);
     }
@@ -105,7 +83,7 @@ export const WishesSection: React.FC = () => {
                   placeholder="E.g., Uncle John"
                   className="w-full bg-white/80 px-6 py-4 rounded-full border border-stone-200/60 focus:ring-2 focus:ring-brand-beige/30 focus:border-brand-beige-deep/40 outline-none transition-all duration-300 font-serif italic text-lg shadow-inner placeholder:text-stone-300 text-stone-700"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => { setFormData({ ...formData, name: e.target.value }); setStatus('idle'); }}
                 />
               </div>
               
@@ -116,7 +94,7 @@ export const WishesSection: React.FC = () => {
                   placeholder="Wishing you a lifetime of happiness..."
                   className="w-full bg-white/80 px-6 py-5 rounded-[2rem] border border-stone-200/60 focus:ring-2 focus:ring-brand-beige/30 focus:border-brand-beige-deep/40 outline-none transition-all duration-300 h-36 resize-none font-serif italic text-lg shadow-inner placeholder:text-stone-300 text-stone-700"
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onChange={(e) => { setFormData({ ...formData, message: e.target.value }); setStatus('idle'); }}
                 />
               </div>
             </div>
@@ -137,34 +115,19 @@ export const WishesSection: React.FC = () => {
                 )}
               </button>
             </div>
+            {status === 'success' && (
+              <p className="flex items-center justify-center gap-2 text-center text-brand-beige-deep font-serif italic text-lg">
+                <CheckCircle className="w-5 h-5" /> Thank you! Your blessing has been sent to the couple.
+              </p>
+            )}
+            {status === 'error' && (
+              <p className="text-center text-sm text-red-600 font-serif italic">
+                Sorry, something went wrong. Please try again.
+              </p>
+            )}
           </form>
         </motion.div>
 
-        {/* Wishes List - Stacked Centrally Below */}
-        <div className="w-full space-y-6 max-h-[800px] overflow-y-auto pr-4 scrollbar-thin">
-          <AnimatePresence initial={false}>
-            {wishes.map((wish) => (
-              <motion.div
-                key={wish.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="glass p-8 sm:p-10 rounded-3xl border border-brand-beige/20 shadow-sm relative overflow-hidden group bg-white/50 backdrop-blur-sm"
-              >
-                <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-brand-beige-deep/20 to-brand-beige/40 group-hover:from-brand-beige-deep group-hover:to-brand-beige transition-all duration-500" />
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-4 mb-4">
-                  <h4 className="font-display text-2xl text-stone-800 tracking-tight pl-2">{wish.name}</h4>
-                  <span className="text-[9px] uppercase tracking-[0.2em] text-stone-400 font-bold bg-white/60 px-3 py-1 rounded-full border border-stone-100/50">
-                    {wish.createdAt ? getRelativeTime(wish.createdAt) : 'just now'}
-                  </span>
-                </div>
-                <p className="text-stone-600 font-serif italic text-lg sm:text-lg leading-relaxed pl-2">
-                  "{wish.message}"
-                </p>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
       </div>
     </div>
   );
