@@ -38,7 +38,7 @@ export const WEDDING = {
 // (Can also be supplied as VITE_GOOGLE_APPS_SCRIPT_URL in .env / Vercel env vars.)
 export const GOOGLE_SCRIPT_URL: string =
   (import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL as string | undefined) ||
-  'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+  'https://script.google.com/macros/s/AKfycby6MRFXryPZs6g7fJ3BnVAZnIQwlHs1jIjmmsidHKyK1rW7KOExoRIhy0Kp6tY9amLw/exec';
 
 export const isScriptConfigured = () => GOOGLE_SCRIPT_URL.startsWith('https://script.google.com/');
 
