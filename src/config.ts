@@ -15,15 +15,15 @@ export const WEDDING = {
     mother: 'Mrs. Ramyalatha Hettiarachchi',
   },
 
-  // 2027/01/20 — 9.15 AM to 3.30 PM
-  dateISO: '2027-01-20T09:15:00',
+  // 2027/01/20 — 10.30 AM to 3.30 PM
+  dateISO: '2027-01-20T10:30:00',
   dateNumeric: '20 . 01 . 2027',
   dateLong: 'Wednesday, January 20',
   dateFull: 'Wednesday 20 January 2027',
   dateShort: 'January 20, 2027',
   monthYear: 'January 2027',
   yearInWords: 'The Year Two Thousand Twenty Seven',
-  startTime: '09:15 AM',
+  startTime: '10:30 AM',
   endTime: '03:30 PM',
 
   venue: {
